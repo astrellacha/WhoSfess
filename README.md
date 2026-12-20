@@ -1,70 +1,70 @@
 # WhoSfess (Who? Secret Menfess) - secure Anonymous Menfess
 
-**WhoSfess** adalah sebuah aplikasi desktop berbasis java (swing) yang ditujukan untuk pengiriman pesan anonim (*menfess*) secara aman menggunakan skema **Hybrid Encryption**. Jadi sistem ini dirancang untuk melindungi kerahasiaan sebuah pesan, memberikan bukti kirim tanpa identitas (*anonymous receipt*), menjaga integritas paket, juga mencegah reply attack tanpa membebani pengguna akhir dengan istilah kriptografi teknis pada antarmuka.
+**WhoSfess** is a Java-based (Swing) desktop application aimed at sending anonymous messages (*menfess*) securely using a **Hybrid Encryption** scheme. So this system is designed to protect the secrecy of a message, provide proof of sending without revealing identity (*anonymous receipt*), maintain packet integrity, and also prevent reply attacks without burdening the end user with technical cryptography terms on the interface.
 
-## Fitur Keamanan & Pemetaan Kode
+## Security Features & Code Mapping
 
-| Fitur Keamanan | Mekanisme Kriptografi | File & Fungsi Terkait |
+| Security Feature | Cryptography Mechanism | Related Files & Functions |
 | :--- | :--- | :--- |
-| **Kerahasiaan Pesan** | AES-256-GCM (kunci sesi *ephemeral* acak tiap pesan) | `src/CryptoService.java` (`encryptMessage`, `decryptMessage`) |
-| **Pertukaran Kunci** | RSA-2048-OAEP (SHA-256) | `src/KeyManager.java` (`generateRSAKeyPair`, `saveKeyPair`, `loadPublicKey`, `loadPrivateKey`) & `src/CryptoService.java` |
-| **Integritas & Bukti Anonim** | GCM Authentication Tag (128-bit) + SHA-256 Receipt | `src/CryptoService.java` (`computeSha256`) |
-| **Anti-Replay Attack** | Nonce/IV 96-bit unik + pencatatan *nonce* | `src/ReplayGuard.java` (`isReplay`, `recordNonce`) |
+| **Message Confidentiality** | AES-256-GCM (random *ephemeral* session key per message) | `src/CryptoService.java` (`encryptMessage`, `decryptMessage`) |
+| **Key Exchange** | RSA-2048-OAEP (SHA-256) | `src/KeyManager.java` (`generateRSAKeyPair`, `saveKeyPair`, `loadPublicKey`, `loadPrivateKey`) & `src/CryptoService.java` |
+| **Integrity & Anonymous Proof** | GCM Authentication Tag (128-bit) + SHA-256 Receipt | `src/CryptoService.java` (`computeSha256`) |
+| **Anti-Replay Attack** | Unique 96-bit Nonce/IV + nonce logging | `src/ReplayGuard.java` (`isReplay`, `recordNonce`) |
 
-## Struktur Proyek
+## Project Structure
 
 ```text
 WhoSfess/
 ├── src/
-│   ├── KeyManager.java       # Generasi & manajemen kunci RSA-2048 (.pem)
-│   ├── CryptoService.java    # Hybrid encryption (AES-256-GCM + RSA-OAEP + SHA-256)
-│   ├── ReplayGuard.java      # Pelacakan nonce untuk mencegah replay attack
-│   └── WhosfessGUI.java      # Antarmuka desktop Java Swing
+│ ├── KeyManager.java # RSA-2048 key generation & management (.pem)
+│ ├── CryptoService.java # Hybrid encryption (AES-256-GCM + RSA-OAEP + SHA-256)
+│ ├── ReplayGuard.java # Nonce tracking to prevent replay attacks
+│ └── WhosfessGUI.java # Java Swing desktop interface
 ├── tests/
-│   └── SecurityTest.java     # Uji keamanan otomatis & benchmark performa
+│ └── SecurityTest.java # Automated security tests & performance benchmarks
 ├── results/
-│   └── benchmark.csv         # Data hasil pengujian performa (10x pengulangan)
-├── docs/                     # Dokumentasi screenshot aplikasi & pengujian
-├── .gitignore                # Mengecualikan folder keys/, bin/, used_nonces.txt
+│ └── benchmark.csv # Performance test results data (10x repetition)
+├── docs/ # Documentation with app screenshots & tests
+├── .gitignore # Exclude keys/, bin/, used_nonces.txt folders
 └── README.md
 ```
 
-## Cara Menjalankan Proyek
+## How to Run the Project
 
-Pastikan **JDK** (Java Development Kit) sudah terpasang. Buka terminal di root folder proyek:
+Make sure **JDK** (Java Development Kit) is installed. Open a terminal in the project's root folder:
 
-1. **Compile seluruh kode:**
-   ```powershell
-   javac -d bin src\*.java tests\*.java
-   ```
+1. **Compile all the code:**
+```powershell
+javac -d bin src*.java tests*.java
+```
 
-2. **Jalankan pengujian keamanan & benchmark:**
-   ```powershell
-   java -cp bin SecurityTest
-   ```
+2. **Run security tests & benchmarks:**
+```powershell
+java -cp bin SecurityTest
+```
 
-3. **Jalankan aplikasi GUI:**
-   ```powershell
-   java -cp bin WhosfessGUI
-   ```
+3. **Run the GUI application:**
+```powershell
+java -cp bin WhosfessGUI
+```
 
-## Hasil Pengujian Keamanan
+## Security Test Results
 
-Seluruh skenario pengujian otomatis pada `SecurityTest.java` berhasil lulus (**PASS**):
+All automated test scenarios in `SecurityTest.java` passed (**PASS**):
 
-| Skenario Uji | Hasil | Keterangan |
+| Test Scenario | Result | Notes |
 | :--- | :---: | :--- |
-| **TEST 1 — Normal** | `PASS` | Pesan berhasil dienkripsi dan didekripsi sesuai aslinya. |
-| **TEST 2 — Replay Attack** | `PASS` | Ditolak otomatis karena paket menfess sudah pernah dibuka (`nonce` tercatat). |
-| **TEST 3 — Wrong Key** | `PASS` | Dekripsi dengan kunci privat yang salah ditolak (`BadPaddingException`). |
-| **TEST 4 — Tampering** | `PASS` | Modifikasi pada isi paket terdeteksi melalui ketidakcocokan *receipt* SHA-256. |
+| **TEST 1 — Normal** | `PASS` | Message was successfully encrypted and decrypted as original. |
+| **TEST 2 — Replay Attack** | `PASS` | Automatically rejected because the message packet had already been opened (`nonce` recorded). |
+| **TEST 3 — Wrong Key** | `PASS` | Decryption with the wrong private key was rejected (`BadPaddingException`). |
+| **TEST 4 — Tampering** | `PASS` | Modifications to the packet content were detected via SHA-256 receipt mismatch. |
 
 
-## Benchmark Performa
+## Performance Benchmark
 
-Pengujian dilakukan dengan **10× pengulangan** per ukuran *payload* menggunakan `SecurityTest.java` (data tersimpan di `results/benchmark.csv`):
+Testing was done with **10× repetitions** for each payload size using `SecurityTest.java` (data saved in `results/benchmark.csv`):
 
-| Ukuran Payload | Rata-rata Enkripsi (ms) | Rata-rata Dekripsi (ms) |
+| Payload Size | Avg. Encryption (ms) | Avg. Decryption (ms) |
 | :---: | :---: | :---: |
 | 1 KB (1024 B) | 0.890 | 1.618 |
 | 10 KB (10240 B) | 1.017 | 2.079 |
@@ -72,33 +72,33 @@ Pengujian dilakukan dengan **10× pengulangan** per ukuran *payload* menggunakan
 | 1 MB (1048576 B) | 16.482 | 17.256 |
 
 
-## Dokumentasi Antarmuka & Pengujian
+## Interface & Testing Documentation
 
-### 1. Pengaturan Kunci Admin
-![Pengaturan Kunci](docs/01_setup_key.png)
+### 1. Admin Key Setup
+![Key Setup](docs/01_setup_key.png)
 
-### 2. Kirim Pesan Anonim & Kode Resi
-![Kirim Pesan](docs/02_kirim_pesan.png)
+### 2. Send Anonymous Message & Tracking Code
+![Send Message](docs/02_kirim_pesan.png)
 
-### 3. Isi File `.menfess` (Ciphertext)
-![File Menfess](docs/03_file_menfess.png)
+### 3. Fill `.menfess` File (Ciphertext)
+![Menfess File](docs/03_file_menfess.png)
 
-### 4. Baca Pesan (Valid & Asli)
-![Baca Pesan Valid](docs/04_baca_valid.png)
+### 4. Read Message (Valid & Original)
+![Read Valid Message](docs/04_baca_valid.png)
 
-### 5. Proteksi Anti-Replay Attack
+### 5. Anti-Replay Attack Protection
 ![Replay Rejected](docs/05_replay_rejected.png)
 
-### 6. Output Terminal `SecurityTest` & Benchmark
+### 6. `SecurityTest` Terminal Output & Benchmark
 ![Security Test](docs/06_security_test.png)
 
 
-## Keterbatasan (Limitations)
+## Limitations
 
-* **Metadata Jaringan:** Sistem mengenkripsi konten dan memberikan resi tanpa identitas, namun tidak menyembunyikan metadata jaringan (seperti alamat IP) apabila file dikirim melalui jaringan publik tanpa lapisan anonimitas tambahan (misalnya Tor/VPN).
-* **Penyimpanan Nonce Lokal:** `ReplayGuard` menggunakan file teks lokal (`used_nonces.txt`) sehingga cocok untuk simulasi satu instansi admin, namun perlu diganti basis data terpusat untuk skala produksi.
-* **Kunci Privat Tanpa Passphrase:** File `admin_private.pem` belum dienkripsi menggunakan *passphrase* tambahan saat disimpan di disk lokal.
+* **Network Metadata:** The system encrypts content and provides receipts without identity, but it doesn’t hide network metadata (like IP addresses) if files are sent over a public network without extra anonymity layers (e.g., Tor/VPN).
+* **Local Nonce Storage:** `ReplayGuard` uses a local text file (`used_nonces.txt`), making it suitable for a single admin instance simulation, but it needs to be replaced with a centralized database for production scale.
+* **Private Key Without Passphrase:** The `admin_private.pem` file is not yet encrypted with an additional passphrase when stored on the local disk.
 
 ## AI Disclosure
 
-pengembangan proyek ini memanfaatkan bantuan dari gemini AI untuk diskusi dan brainstorming terkait perancangan arsitektur. Seluruh kode sumber, eksekusi, pengujian, analisis hasil benchmark, dan keputusan implementasi semua diverifikasi langsung oleh penulis.
+This project development makes use of help from Gemini AI for discussions and brainstorming related to architectural design. All the source code, execution, testing, benchmark result analysis, and implementation decisions are all directly verified by the author.
