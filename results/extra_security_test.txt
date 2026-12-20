@@ -1,0 +1,6 @@
+﻿[T5 ciphertext+receipt forged      ]: PASS (AEADBadTagException)
+[T6 IV mutated to dodge replay     ]: PASS (AEADBadTagException)
+[T7 replay after restart           ]: PASS (rejected from persisted log)
+[T8 timestamp forged (limitation)  ]: ACCEPTED -> TS not authenticated by GCM; plaintext=true
+[T9 receipt altered                ]: PASS (SHA-256 mismatch)
+[T10 IV uniqueness (10,000 msgs)   ]: PASS (10000 distinct IVs)
